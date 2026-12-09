@@ -125,7 +125,7 @@ namespace xeus
         handler_type m_message_handler;
         const xtarget* p_target;
         xguid m_id;
-        bool m_moved_from;
+        bool m_moved_from = false;
     };
 
     /*****************************
