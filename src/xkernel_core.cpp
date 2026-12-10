@@ -84,7 +84,6 @@ namespace xeus
 
 
         p_interpreter->register_comm_manager(&m_comm_manager);
-
     }
 
     xkernel_core::~xkernel_core()

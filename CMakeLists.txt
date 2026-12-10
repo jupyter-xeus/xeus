@@ -101,6 +101,7 @@ set(XEUS_HEADERS
     ${XEUS_INCLUDE_DIR}/xeus/xbasic_fixed_string.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xcomm.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xcontrol_messenger.hpp
+    ${XEUS_INCLUDE_DIR}/xeus/xdap_event_manager.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xdebugger.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xeus.hpp
     ${XEUS_INCLUDE_DIR}/xeus/xeus_context.hpp
@@ -124,6 +125,7 @@ set(XEUS_HEADERS
 set(XEUS_SOURCES
     ${XEUS_SOURCE_DIR}/xcomm.cpp
     ${XEUS_SOURCE_DIR}/xcontrol_messenger.cpp
+    ${XEUS_SOURCE_DIR}/xdap_event_manager.cpp
     ${XEUS_SOURCE_DIR}/xdebugger.cpp
     ${XEUS_SOURCE_DIR}/xguid.cpp
     ${XEUS_SOURCE_DIR}/xhistory_manager.cpp
