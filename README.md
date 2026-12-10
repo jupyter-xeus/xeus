@@ -100,6 +100,7 @@ Kernel authors can then rebind to the native APIs of the interpreter that is bei
 |  xeus   | nlohmann json |
 |---------|---------------|
 | master  |    ^3.12.0    |
+| 7.x     |    ^3.12.0    |
 | 6.x     |    ^3.12.0    |
 | 5.x     |    ^3.11.0    |
 

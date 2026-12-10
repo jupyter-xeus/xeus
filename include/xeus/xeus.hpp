@@ -25,15 +25,15 @@
 #endif
 
 // Project version
-#define XEUS_VERSION_MAJOR 6
-#define XEUS_VERSION_MINOR 2
-#define XEUS_VERSION_PATCH 2
+#define XEUS_VERSION_MAJOR 7
+#define XEUS_VERSION_MINOR 0
+#define XEUS_VERSION_PATCH 0
 
 // Binary version
 // See the following URL for explanations about the binary versionning
 // https://www.gnu.org/software/libtool/manual/html_node/Updating-version-info.html#Updating-version-info
-#define XEUS_BINARY_CURRENT 15
-#define XEUS_BINARY_REVISION 2
+#define XEUS_BINARY_CURRENT 16
+#define XEUS_BINARY_REVISION 0
 #define XEUS_BINARY_AGE 0
 
 // Kernel protocol version
