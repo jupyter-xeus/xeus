@@ -7,10 +7,12 @@
 * The full license is in the file LICENSE, distributed with this software. *
 ****************************************************************************/
 
+#include <algorithm>
 #include <iterator>
+#include <regex>
 #include <stdexcept>
 #include <string>
-#include <regex>
+#include <unordered_set>
 
 #include "xeus/xjson.hpp"
 
@@ -46,6 +48,31 @@ namespace xeus
         return res;
     }
 
+    const std::string& entry_input(const xin_memory_history_manager::entry& item)
+    {
+        return std::get<2>(item).first;
+    }
+
+    const std::string& entry_input(const xin_memory_history_manager::short_entry& item)
+    {
+        return std::get<2>(item);
+    }
+
+    template <class InputIt, class OutputIt, class Predicate, class Operation>
+    OutputIt transform_if(InputIt first, InputIt last, OutputIt d_first,
+                          Predicate pred, Operation op)
+    {
+        while (first != last)
+        {
+            if (pred(*first))
+            {
+                *d_first++ = op(*first);
+            }
+            ++first;
+        }
+        return d_first;
+    }
+
     nl::json xin_memory_history_manager::get_tail_impl(int n, bool /*raw*/, bool output) const
     {
         nl::json reply;
@@ -75,61 +102,50 @@ namespace xeus
         return reply;
     }
 
-    nl::json xin_memory_history_manager::get_range_impl(int /*session*/,
-                                                        int start, 
+    nl::json xin_memory_history_manager::get_range_impl(int session,
+                                                        int start,
                                                         int stop,
                                                         bool /*raw*/,
                                                         bool output) const
     {
         nl::json reply;
 
-        int hist_size = static_cast<int>(m_history.size());
-        if (start > stop || start > hist_size)
+        if (start > stop)
         {
             reply["status"] = "error";
-            reply["ename"]  = "history_request_error";
-            reply["evalue"] = "get_range: start is too high given stop or current history";
+            reply["ename"] = "history_request_error";
+            reply["evalue"] = "get_range: start is greater than stop";
 
             return reply;
         }
 
-        int count = std::min(stop, hist_size) - start;
+        auto in_range = [session, start, stop](const entry& item)
+        {
+            return std::get<0>(item) == session
+                && std::get<1>(item) >= start
+                && std::get<1>(item) < stop;
+        };
 
         if (output)
         {
             history_type history;
-            std::copy_n(std::next(m_history.cbegin(), start), count, std::back_inserter(history));
+            std::copy_if(m_history.cbegin(), m_history.cend(), std::back_inserter(history), in_range);
             reply["history"] = history;
         }
         else
         {
             short_history_type history;
-            std::transform(std::next(m_history.cbegin(), start),
-                           std::next(m_history.cbegin(), start + count),
-                           std::back_inserter(history),
-                           make_short_entry);
+            transform_if(m_history.cbegin(),
+                         m_history.cend(),
+                         std::back_inserter(history),
+                         in_range,
+                         make_short_entry);
             reply["history"] = history;
         }
-
 
         reply["status"] = "ok";
 
         return reply;
-    }
-
-    template <class InputIt, class OutputIt, class Predicate, class Operation>
-    OutputIt transform_if(InputIt first, InputIt last, OutputIt d_first,
-                          Predicate pred, Operation op)
-    {
-        while (first != last)
-        {
-            if( pred(*first))
-            {
-                *d_first++ = op(*first);
-            }
-            ++first;
-        }
-        return d_first;
     }
 
     template <class H>
@@ -137,11 +153,20 @@ namespace xeus
     {
         if (unique)
         {
-            auto last = std::unique(history.begin(), history.end());
-            history.erase(last, history.end());
+            std::unordered_set<std::string> seen;
+            auto it = history.end();
+            while (it != history.begin())
+            {
+                --it;
+                if (!seen.insert(entry_input(*it)).second)
+                {
+                    it = history.erase(it);
+                }
+            }
         }
 
-        int nb_erase = static_cast<int>(history.size()) - n;
+        int keep = std::max(0, n);
+        int nb_erase = static_cast<int>(history.size()) - keep;
         if (nb_erase > 0)
         {
             history.erase(history.begin(), std::next(history.begin(), nb_erase));
