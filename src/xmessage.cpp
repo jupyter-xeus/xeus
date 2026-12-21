@@ -9,6 +9,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <ctime>
 #include <iomanip>
 #include <stdexcept>
 #include <sstream>
@@ -135,7 +136,19 @@ namespace xeus
 
         // down to seconds
         auto itt = std::chrono::system_clock::to_time_t(now);
-        ss << std::put_time(std::gmtime(&itt), "%FT%T");
+        std::tm utc_tm{};
+#ifdef _WIN32
+        if (gmtime_s(&utc_tm, &itt) != 0)
+        {
+            throw std::runtime_error("Failed to convert current time to UTC");
+        }
+#else
+        if (gmtime_r(&itt, &utc_tm) == nullptr)
+        {
+            throw std::runtime_error("Failed to convert current time to UTC");
+        }
+#endif
+        ss << std::put_time(&utc_tm, "%FT%T");
 
         // down to microseconds
         auto micros = std::chrono::duration_cast<std::chrono::microseconds>(now.time_since_epoch());
