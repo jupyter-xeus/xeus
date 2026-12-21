@@ -40,8 +40,8 @@ namespace xeus
 
         TEST_CASE("iso8601_now_thread_safety")
         {
-            constexpr int num_threads = 8;
-            constexpr int iterations_per_thread = 500;
+            static constexpr int num_threads = 8;
+            static constexpr int iterations_per_thread = 500;
             std::atomic<int> invalid_count{0};
             std::vector<std::thread> threads;
             threads.reserve(num_threads);
