@@ -55,6 +55,7 @@ set(XEUS_TESTS
     test_xhash.cpp
     test_xhelper.cpp
     test_xin_memory_history_manager.cpp
+    test_xmessage.cpp
     test_xsystem.cpp
     test_unit_kernel.cpp
 )
